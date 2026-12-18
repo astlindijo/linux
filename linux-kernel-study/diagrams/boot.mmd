@@ -1,0 +1,29 @@
+sequenceDiagram
+    participant CPU as CPU / firmware
+    participant Loader as Bootloader or EFI stub
+    participant Arch as Linux architecture setup
+    participant Main as start_kernel
+    participant Init as kernel_init / PID 1
+    participant Kth as kthreadd / PID 2
+    participant User as Userspace init
+    CPU->>Loader: Select boot entry and launch image loader
+    Loader->>Arch: Pass kernel, boot parameters and optional initrd
+    alt x86 bzImage compressed boot
+        Arch->>Arch: Set temporary tables, extract kernel, enter proper image
+    else Arm64 Image
+        Arch->>Arch: Preserve FDT, configure translation, enable MMU
+    end
+    Arch->>Main: Enter generic C initialization
+    Main->>Main: Initialize memory, scheduler, IRQs and time
+    Main->>Init: rest_init starts kernel_init first
+    Main->>Kth: rest_init creates kernel thread manager
+    Main-->>Init: Publish kthreadd and signal kthreadd_done
+    Init->>Init: Run initcalls, initialize devices, wait for initramfs
+    alt Initramfs init available
+        Init->>User: kernel_execve initramfs init
+        User->>User: Optional discovery and switch to final root
+    else Kernel prepares final root
+        Init->>Init: prepare_namespace
+        Init->>User: kernel_execve configured or fallback init
+    end
+    User->>User: Start services, login and applications

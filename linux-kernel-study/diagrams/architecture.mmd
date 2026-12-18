@@ -1,0 +1,16 @@
+flowchart TD
+    App["Userspace process"] --> Lib["Library or language runtime"]
+    Lib --> Entry["Architecture syscall or exception entry"]
+    Entry --> Policy["Entry work and security checks"]
+    Policy --> Core["Task, scheduler and memory management"]
+    Policy --> VFS["VFS, filesystems and block I/O"]
+    Policy --> Net["Sockets and network protocols"]
+    Policy --> IPC["IPC, namespaces and virtualization"]
+    VFS --> Drivers["Bus and device drivers"]
+    Net --> Drivers
+    Drivers --> IO["MMIO, DMA and device queues"]
+    Device["Physical or virtual hardware"] --> IRQ["Interrupt controller and handlers"]
+    IO --> Device
+    IRQ --> Deferred["Deferred completion and runnable tasks"]
+    Deferred --> Core
+    Core --> Return["Return to userspace"]
